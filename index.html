@@ -1,1 +1,345 @@
 
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#090510">
+<title>ROYAL KEYBOARD PRO 2026</title>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+ margin:0;padding:15px 10px;min-height:100vh;
+ background:radial-gradient(circle at top,#45136a,#100819 55%,#050308);
+ color:white;font-family:Arial,sans-serif;
+}
+.app{max-width:650px;margin:auto}
+header{text-align:center;padding:12px}
+.crown{font-size:42px;color:#d8a5ff;text-shadow:0 0 20px #a855f7}
+h1{font-size:23px;letter-spacing:2px;margin:5px}
+.sub{font-size:11px;color:#c9a5e8;letter-spacing:2px}
+.panel{
+ background:#160d21;border:1px solid #7735a4;
+ border-radius:17px;padding:13px;margin:12px 0;
+ box-shadow:0 0 17px #8b32c733
+}
+.label{color:#d8b4fe;font-size:13px;margin-bottom:10px}
+textarea{
+ width:100%;height:125px;background:#090510;color:white;
+ border:1px solid #9b4dcc;border-radius:12px;
+ padding:13px;font-size:18px;outline:none;resize:vertical
+}
+button{
+ color:white;background:linear-gradient(145deg,#35164c,#180d25);
+ border:1px solid #8640ae;border-radius:9px;
+ padding:11px 5px;font-size:13px;
+ box-shadow:0 3px 8px #0008;touch-action:manipulation
+}
+button:active{background:#a855f7;transform:scale(.95)}
+.toolbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.keyboard{display:flex;flex-direction:column;gap:7px}
+.keyrow{display:flex;justify-content:center;gap:4px}
+.key{
+ flex:1;min-width:0;height:49px;padding:2px;
+ font-size:18px;font-weight:bold;
+ background:linear-gradient(145deg,#321442,#120a1c);
+ border:1px solid #8241ac;
+ box-shadow:0 0 8px #a855f733
+}
+.key.special{background:linear-gradient(145deg,#8239ad,#391354)}
+.key.space{flex:4;font-size:13px}
+.key.wide{flex:1.4;font-size:12px}
+.status{text-align:center;color:#d9b3fa;font-size:12px;padding:13px}
+footer{text-align:center;color:#9d7cb1;font-size:11px;padding:15px}
+select{
+ width:100%;padding:10px;background:#241333;
+ color:white;border:1px solid #8b45b2;border-radius:8px
+}
+.light{background:#eee5f5;color:#32134b}
+.light .panel{background:#fff}
+.light textarea{background:#fff;color:#32134b}
+.light .key{background:#ead8f7;color:#32134b}
+.light button{color:#32134b}
+.light select{color:#32134b;background:#eee}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+ <div class="crown">♛</div>
+ <h1>ROYAL KEYBOARD</h1>
+ <div class="sub">PREMIUM EDITION • 2026</div>
+</header>
+
+<div class="panel">
+ <div class="label">✦ МАТНИ ШУМО</div>
+ <textarea id="output" placeholder="Матни худро нависед..."></textarea>
+ <div class="toolbar">
+  <button onclick="copyText()">📋 Нусха</button>
+  <button onclick="clearText()">🗑 Пок</button>
+  <button onclick="shareText()">↗️ Ирсол</button>
+ </div>
+</div>
+
+<div class="panel">
+
+ <div class="settings">
+  <button onclick="changeLang()">🌐 <span id="lang">TG</span></button>
+  <button onclick="toggleShift()" id="shiftBtn">⇧ SHIFT</button>
+  <button onclick="toggleTheme()">🌙 Мавзӯъ</button>
+ </div>
+
+ <div class="settings">
+  <button onclick="toggleNumbers()">123 / ABC</button>
+  <button onclick="toggleSymbols()">#+=</button>
+  <button onclick="toggleSound()">🔊 Садо</button>
+ </div>
+
+ <div class="keyboard" id="keyboard"></div>
+
+ <div class="status" id="status">♛ ROYAL KEYBOARD READY</div>
+
+ <div class="label">⚙️ ТАНЗИМОТ</div>
+ <select id="size" onchange="changeSize()">
+  <option value="18">Андозаи ҳарф: миёна</option>
+  <option value="22">Андозаи ҳарф: калон</option>
+  <option value="15">Андозаи ҳарф: хурд</option>
+ </select>
+
+ <div style="margin-top:10px">
+  <button style="width:100%" onclick="insertEmoji()">😊 Эмодзиҳо</button>
+ </div>
+</div>
+
+<footer>
+ ROYAL KEYBOARD PRO 2026<br>
+ Designed with ♛
+</footer>
+
+</div>
+
+<script>
+const layouts={
+ TG:[
+ ["қ","у","е","р","т","ӣ","ӯ","и","о","п"],
+ ["а","с","д","ф","г","ҳ","ҷ","к","л"],
+ ["з","х","ч","в","б","н","м","ғ"]
+ ],
+ RU:[
+ ["й","ц","у","к","е","н","г","ш","щ","з","х"],
+ ["ф","ы","в","а","п","р","о","л","д","ж","э"],
+ ["я","ч","с","м","и","т","ь","б","ю"]
+ ],
+ EN:[
+ ["q","w","e","r","t","y","u","i","o","p"],
+ ["a","s","d","f","g","h","j","k","l"],
+ ["z","x","c","v","b","n","m"]
+ ],
+ NUM:[
+ ["1","2","3","4","5","6","7","8","9","0"],
+ ["@","#","$","%","&","-","+","(",")"],
+ ["*","\"","'",":",";","!","?","/"]
+ ],
+ SYMBOL:[
+ ["~","`","|","•","√","π","÷","×","¶"],
+ ["€","£","¥","¢","°","=","{","}","\\"],
+ ["[","]","<",">","_","^","%","+"]
+ ]
+};
+
+let lang="TG";
+let shift=false;
+let numbers=false;
+let symbols=false;
+let sound=true;
+
+const output=document.getElementById("output");
+const keyboard=document.getElementById("keyboard");
+const status=document.getElementById("status");
+
+function render(){
+ keyboard.innerHTML="";
+ let current=numbers?layouts.NUM:symbols?layouts.SYMBOL:layouts[lang];
+
+ current.forEach((line,index)=>{
+  let row=document.createElement("div");
+  row.className="keyrow";
+
+  line.forEach(letter=>{
+   let btn=document.createElement("button");
+   btn.className="key";
+   btn.textContent=shift?letter.toUpperCase():letter;
+   btn.onclick=()=>press(letter);
+   row.appendChild(btn);
+  });
+
+  if(index===2){
+   let shiftBtn=document.createElement("button");
+   shiftBtn.className="key special wide";
+   shiftBtn.textContent="⇧";
+   shiftBtn.onclick=toggleShift;
+   row.prepend(shiftBtn);
+
+   let back=document.createElement("button");
+   back.className="key special wide";
+   back.textContent="⌫";
+   back.onclick=backspace;
+   row.appendChild(back);
+  }
+
+  keyboard.appendChild(row);
+ });
+
+ let bottom=document.createElement("div");
+ bottom.className="keyrow";
+
+ function add(label,cls,action){
+  let b=document.createElement("button");
+  b.className="key special "+(cls||"");
+  b.textContent=label;
+  b.onclick=action;
+  bottom.appendChild(b);
+ }
+
+ add("123","wide",toggleNumbers);
+ add("🌐","wide",changeLang);
+ add("SPACE","space",()=>insert(" "));
+ add(".","",()=>insert("."));
+ add("↵","wide",()=>insert("\n"));
+
+ keyboard.appendChild(bottom);
+ document.getElementById("lang").textContent=
+ numbers?"123":symbols?"SYM":lang;
+}
+
+function press(letter){
+ insert(shift?letter.toUpperCase():letter);
+ if(shift){shift=false;render()}
+ playSound();
+}
+
+function insert(value){
+ let start=output.selectionStart;
+ let end=output.selectionEnd;
+ output.setRangeText(value,start,end,"end");
+ output.focus();
+ updateStatus();
+}
+
+function backspace(){
+ let start=output.selectionStart;
+ let end=output.selectionEnd;
+ if(start===end && start>0)start--;
+ output.setRangeText("",start,end,"end");
+ output.focus();
+ updateStatus();
+ playSound();
+}
+
+function toggleShift(){
+ shift=!shift;
+ document.getElementById("shiftBtn").textContent=
+ shift?"⇧ SHIFT ON":"⇧ SHIFT";
+ render();
+}
+
+function changeLang(){
+ const order=["TG","RU","EN"];
+ lang=order[(order.indexOf(lang)+1)%3];
+ numbers=false;
+ symbols=false;
+ render();
+ status.textContent="Забон: "+lang;
+}
+
+function toggleNumbers(){
+ numbers=!numbers;
+ symbols=false;
+ render();
+}
+
+function toggleSymbols(){
+ symbols=!symbols;
+ numbers=false;
+ render();
+}
+
+function clearText(){
+ output.value="";
+ updateStatus();
+ output.focus();
+}
+
+async function copyText(){
+ if(!output.value){status.textContent="Матн холӣ аст";return}
+ try{
+  await navigator.clipboard.writeText(output.value);
+  status.textContent="✅ Матн нусха шуд!";
+ }catch(e){
+  output.select();
+  document.execCommand("copy");
+  status.textContent="✅ Нусхабардорӣ шуд!";
+ }
+}
+
+async function shareText(){
+ if(!output.value)return;
+ if(navigator.share){
+  try{await navigator.share({text:output.value})}
+  catch(e){}
+ }else{
+  copyText();
+ }
+}
+
+function toggleTheme(){
+ document.body.classList.toggle("light");
+}
+
+function toggleSound(){
+ sound=!sound;
+ status.textContent=sound?"Садо фаъол шуд":"Садо хомӯш шуд";
+}
+
+function playSound(){
+ if(!sound)return;
+ try{
+  let audio=new(window.AudioContext||window.webkitAudioContext)();
+  let oscillator=audio.createOscillator();
+  let gain=audio.createGain();
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+  oscillator.frequency.value=600;
+  gain.gain.value=.025;
+  oscillator.start();
+  oscillator.stop(audio.currentTime+.025);
+ }catch(e){}
+}
+
+function insertEmoji(){
+ const emojis=["😀","😂","😍","🥰","❤️","🔥","👍","🙏","💜","👑","😊","😎","🌹","✨","☪️"];
+ let chosen=prompt("Эмодзиро интихоб кун:\n"+emojis.join(" "));
+ if(chosen)insert(chosen);
+}
+
+function changeSize(){
+ document.querySelectorAll(".key").forEach(k=>{
+  k.style.fontSize=document.getElementById("size").value+"px";
+ });
+}
+
+function updateStatus(){
+ status.textContent="Ҳарфҳо: "+output.value.length+" | "+lang;
+}
+
+output.addEventListener("input",updateStatus);
+
+render();
+</script>
+</body>
+</html>
+
